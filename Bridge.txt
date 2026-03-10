@@ -1,0 +1,68 @@
+import java.util.concurrent.Semaphore;
+
+
+	
+
+	class Bridge {
+	    private final Semaphore semaphore;
+
+	    public Bridge() {
+	       
+	        this.semaphore = new Semaphore(5);
+	    }
+
+	    public void crossBridge(String direction) {
+	        try {
+	            System.out.println(direction + " yönde araç köprüye yaklaşıyor.");
+
+	           
+	            semaphore.acquire();
+
+	          
+	            System.out.println(direction + " yönde araç köprüden geçiyor.");
+
+	            semaphore.release();
+	        } catch (InterruptedException e) {
+	            e.printStackTrace();
+	        }
+	    }
+	}
+
+	class Car implements Runnable {
+	    private final Bridge bridge;
+	    private final String direction;
+
+	    public Car(Bridge bridge, String direction) {
+	        this.bridge = bridge;
+	        this.direction = direction;
+	    }
+
+	    @Override
+	    public void run() {
+	        while (true) {
+	          
+	            bridge.crossBridge(direction);
+
+	            try {
+	             
+	                Thread.sleep(1000);
+	            } catch (InterruptedException e) {
+	                e.printStackTrace();
+	            }
+	        }
+	    }
+	}
+	
+	
+		public class Kopruproje {
+	    public static void main(String[] args) {
+	        Bridge bridge = new Bridge();
+
+	        Thread carThread1 = new Thread(new Car(bridge, "Doğu"));
+	       Thread carThread2 = new Thread(new Car(bridge, "Batı"));
+  
+	     carThread1.start();
+	        carThread2.start();
+	   
+	    }
+	}

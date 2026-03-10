@@ -1,0 +1,74 @@
+
+import java.util.Scanner;
+import java.util.Arrays;
+
+class Process implements Comparable<Process> {
+    // ihtiyacımız olan değişkenleri tanımlama
+	char name;
+    int arrivalTime;
+    int burstTime;
+    int waitTime;
+    int turnaroundTime;
+    double responseRatio;
+
+    //process sınıfının yapıcı metodunu tanımlama
+    public Process(char name, int arrivalTime, int burstTime) {
+        this.name = name;
+        this.arrivalTime = arrivalTime;
+        this.burstTime = burstTime;
+        this.waitTime = 0;
+        this.turnaroundTime = 0;
+        this.responseRatio = 0;
+    }
+
+    //Compareto metodunu uygulama
+    public int compareTo(Process p) {
+        return Double.compare(p.responseRatio, this.responseRatio);
+    }
+    //ana sınıfı oluşturma 
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        //kullanıcıdan işlem sayısı alma
+        System.out.print("Enter the number of processes: ");
+        int numProcesses = scanner.nextInt();
+        //process türünden dizi oluşturma
+        Process[] processes = new Process[numProcesses];
+        //kullanıcıdan değer alma varış zamanı patlama zamanı
+        for (int i = 0; i < numProcesses; i++) {
+            System.out.print("Enter arrival time for Process " + (char) ('A' + i) + ": ");
+            int arrivalTime = scanner.nextInt();
+
+            System.out.print("Enter burst time for Process " + (char) ('A' + i) + ": ");
+            int burstTime = scanner.nextInt();
+            //yeni bir process nesnesi oluştur ve diziye ekle
+            processes[i] = new Process((char) ('A' + i), arrivalTime, burstTime);
+        }
+        	//işlemleri varış zamanına göre sırala
+        Arrays.sort(processes, (p1, p2) -> Integer.compare(p1.arrivalTime, p2.arrivalTime));
+
+        int currentTime = 0;
+        double totalWaitTime = 0;
+
+        System.out.println("\nProcess\t Arrival Time\t Burst Time\t Wait Time\t Turnaround Time");
+        	//işlemleri sırayla izle ve sonucu yazdır
+        for (Process process : processes) {
+            process.responseRatio = (double) (currentTime - process.arrivalTime + process.burstTime) / process.burstTime;
+
+            process.waitTime = currentTime - process.arrivalTime;
+            totalWaitTime += process.waitTime;
+
+            process.turnaroundTime = process.waitTime + process.burstTime;
+
+            currentTime += process.burstTime;
+
+            System.out.println(process.name + "\t\t" + process.arrivalTime + "\t\t\t" + process.burstTime +
+                    "\t\t\t" + process.waitTime + "\t\t\t" + process.turnaroundTime);
+        }
+        	//ortalama bekleme süresini hesapla ve yazdır
+        double averageWaitTime = totalWaitTime / numProcesses;
+        System.out.println("\nAverage Wait Time: " + averageWaitTime);
+
+        scanner.close();
+    }
+}

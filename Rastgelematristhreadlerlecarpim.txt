@@ -1,0 +1,120 @@
+import java.util.Random;
+public class Rastgelematriscarpimithreadlerle {
+
+	 public static void main(String[] args) {
+		
+		 
+		    int m = 3;
+	        int n = 4;
+	        int p = 4;
+	        int q = 2;
+
+	        int[][] matrix1 = generateRandomMatrix(m, n);
+	        int[][] matrix2 = generateRandomMatrix(p, q);
+
+	        	System.out.println("Matrix 1:");
+	        	printMatrix(matrix1);
+
+	        	System.out.println("Matrix 2:");
+	        	printMatrix(matrix2);
+	        	System.out.println("time in nanoseconds = ");
+	        	System.out.println(System.nanoTime());
+	        	System.out.println("time in milliseconds = ");
+	        	System.out.println(System.currentTimeMillis());
+	        
+	        int[][] resultMatrix = parallelMatrixMultiply(matrix1, matrix2);
+	        
+	        	System.out.println("Result Matrix:");
+	        		printMatrix(resultMatrix);
+	        
+	    }
+
+	    public static int[][] parallelMatrixMultiply(int[][] matrix1, int[][] matrix2) {
+	        int m = matrix1.length;
+	        int n = matrix1[0].length;
+	        int p = matrix2.length;
+	        int q = matrix2[0].length;
+
+	        if (n != p) {
+	            throw new IllegalArgumentException("Matris boyutları uyumsuz.");
+	        }
+
+	        int[][] resultMatrix = new int[m][q];
+
+	        Thread[][] threads = new Thread[m][q];
+
+	        for (int i = 0; i < m; i++) {
+	            for (int j = 0; j < q; j++) {
+	                threads[i][j] = new Thread(new MultiplyWorker(matrix1, matrix2, resultMatrix, i, j));
+	                threads[i][j].start();
+	            }
+	        }
+	        for (int i = 0; i < m; i++) {
+	            for (int j = 0; j < q; j++) {
+	                try {
+	                    threads[i][j].join();
+	                } catch (InterruptedException e) {
+	                    e.printStackTrace();
+	                    
+	                }
+	            }
+	        }
+
+	        return resultMatrix;
+	    }
+//threadlere gerekli matrisleri ve konum bilgilerini verir
+	    public static class MultiplyWorker implements Runnable {
+	        private int[][] matrix1;
+	        private int[][] matrix2;
+	        private int[][] resultMatrix;
+	        private int row;
+	        private int col;
+
+	        public MultiplyWorker(int[][] matrix1, int[][] matrix2, int[][] resultMatrix, int row, int col) {
+	            this.matrix1 = matrix1;
+	            this.matrix2 = matrix2;
+	            this.resultMatrix = resultMatrix;
+	            this.row = row;
+	            this.col = col;
+	        }
+
+	        @Override
+	        public void run() {
+	            int sum = 0;
+	            for (int k = 0; k < matrix1[0].length; k++) {
+	                sum += matrix1[row][k] * matrix2[k][col];
+	            }
+	            resultMatrix[row][col] = sum;
+	        }
+	    }
+
+	    public static int[][] generateRandomMatrix(int rows, int cols) {
+	        Random random = new Random();
+	        int[][] matrix = new int[rows][cols];
+
+	        for (int i = 0; i < rows; i++) {
+	            for (int j = 0; j < cols; j++) {
+	                matrix[i][j] = random.nextInt(10);
+	            }
+	        }
+
+	        return matrix;
+	    }
+
+	    public static void printMatrix(int[][] matrix) {
+	        for (int[] row : matrix) {
+	            for (int cell : row) {
+	                System.out.print(cell + " ");
+	            }
+	            System.out.println();
+	        }
+	        System.out.println();
+		 
+	        System.out.println("time in nanoseconds = ");
+	        System.out.println(System.nanoTime());
+	        System.out.println("time in milliseconds = ");
+	        System.out.println(System.currentTimeMillis());
+		 
+		 
+	 }
+}

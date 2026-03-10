@@ -1,0 +1,100 @@
+import java.util.LinkedList;
+
+// Monitör sınıfı
+class BufferMonitor {
+    private LinkedList<Integer> buffer = new LinkedList<>();
+    private static final int CAPACITY = 100;
+
+    // Üretici iş parçacıkları tarafından çağrılan metod
+    public synchronized void produce(String producerName, int value) {
+        while (buffer.size() == CAPACITY) {
+            try {
+                // Buffer doluysa üretici bekletilir
+                wait();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
+        // Buffer'a değeri ekle
+        buffer.add(value);
+        System.out.println(producerName + " üretti: " + value);
+
+        // Tüketiciyi uyar ve diğer üreticilere haber ver
+        notifyAll();
+    }
+
+    // Tüketici iş parçacıkları tarafından çağrılan metod
+    public synchronized void consume(String consumerName) {
+        while (buffer.isEmpty()) {
+            try {
+                // Buffer boşsa tüketici bekletilir
+                wait();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
+        // Buffer'dan değeri çek
+        int value = buffer.removeFirst();
+        System.out.println(consumerName + " tüketti: " + value);
+
+        // Üreticiyi uyar ve diğer tüketicilere haber ver
+        notifyAll();
+    }
+}
+
+// Üretici iş parçacığı sınıfı
+class ProducerThread extends Thread {
+    private BufferMonitor monitor;
+    private String name;
+
+    public ProducerThread(BufferMonitor monitor, String name) {
+        this.monitor = monitor;
+        this.name = name;
+    }
+
+    @Override
+    public void run() {
+        for (int i = 0; i < 50; i++) {
+            int value = (int) (Math.random() * 100) + 1;
+            monitor.produce(name, value);
+        }
+    }
+}
+
+// Tüketici iş parçacığı sınıfı
+class ConsumerThread extends Thread {
+    private BufferMonitor monitor;
+    private String name;
+
+    public ConsumerThread(BufferMonitor monitor, String name) {
+        this.monitor = monitor;
+        this.name = name;
+    }
+
+    @Override
+    public void run() {
+        for (int i = 0; i < 50; i++) {
+            monitor.consume(name);
+        }
+    }
+}
+
+public class Other {
+    public static void main(String[] args) {
+        BufferMonitor monitor = new BufferMonitor();
+
+        // Beş üretici iş parçacığı oluşturur
+        for (int i = 1; i <= 5; i++) {
+            ProducerThread producer = new ProducerThread(monitor, "Üretici " + i);
+            producer.start();
+        }
+
+        // Beş tüketici iş parçacığı oluşturur
+        for (int i = 1; i <= 5; i++) {
+            ConsumerThread consumer = new ConsumerThread(monitor, "Tüketici " + i);
+            consumer.start();
+        }
+    }
+}

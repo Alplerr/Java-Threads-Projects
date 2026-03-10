@@ -1,0 +1,81 @@
+import java.util.Random;
+public class Rastgelematriscarpim {
+
+	public static void main(String[] args) {
+	
+		  //Matrisin boyutlarını yazdık
+        int m = 6;
+        int n = 6;
+
+       
+        int p = 6;
+        int q = 6;
+//Rastgele matris oluşturduk
+       
+        int[][] matris1 = generateRandomMatrix(m, n);
+
+       
+        int[][] matris2 = generateRandomMatrix(p, q);
+
+       
+        int[][] carpimMatrisi = carp(matris1, matris2);
+
+        System.out.println("Matris 1:");
+        printMatrix(matris1);
+
+        System.out.println("Matris 2:");
+        printMatrix(matris2);
+
+        System.out.println("Çarpım Matrisi:");
+        printMatrix(carpimMatrisi);
+    }
+//2 matrisin çarpımınını yapan fonksiyon
+    public static int[][] carp(int[][] matris1, int[][] matris2) {
+        int m = matris1.length;
+        int n = matris1[0].length;
+        int p = matris2.length;
+        int q = matris2[0].length;
+
+        if (n != p) {
+            throw new IllegalArgumentException("Matris boyutları uyumsuz.");
+        }
+
+        int[][] carpimMatrisi = new int[m][q];
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < q; j++) {
+                for (int k = 0; k < n; k++) {
+                    carpimMatrisi[i][j] += matris1[i][k] * matris2[k][j];
+                }
+            }
+        }
+
+        return carpimMatrisi;
+    }
+
+    public static int[][] generateRandomMatrix(int rows, int cols) {
+        Random random = new Random();
+        int[][] matris = new int[rows][cols];
+//matris çarpim algoritması
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                matris[i][j] = random.nextInt(10); 
+            }
+        }
+
+        return matris;
+    }
+//belirtilen boyutta matris oluşturma
+    public static void printMatrix(int[][] matris) {
+        for (int i = 0; i < matris.length; i++) {
+            for (int j = 0; j < matris[0].length; j++) {
+                System.out.print(matris[i][j] + " ");
+            }
+            System.out.println();
+        }
+        System.out.println();
+        System.out.println("time in nanoseconds = ");
+        System.out.println(System.nanoTime());
+        System.out.println("time in milliseconds = ");
+        System.out.println(System.currentTimeMillis());
+    }

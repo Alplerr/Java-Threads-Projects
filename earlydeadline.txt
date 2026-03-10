@@ -1,0 +1,41 @@
+
+
+
+	import java.util.ArrayList;
+	import java.util.Collections;
+	import java.util.Comparator;
+	import java.util.List;
+//Process sınıfını oluştur
+	class Process {
+	    int id;
+	    int deadline;
+//Bu sınıfın yapıcı metodunu tanımla
+	    public Process(int id, int deadline) {
+	        this.id = id;							//işlem id si
+	        this.deadline = deadline;				//işlem bitiş süresi
+	    }
+	}
+
+	public class Earlydeadline {
+	    public static void main(String[] args) {
+	       
+	    	//Process türünde liste oluşturma
+	    	List<Process> processes = new ArrayList<>();
+	        processes.add(new Process(1, 5));
+	        processes.add(new Process(2, 3));
+	        processes.add(new Process(3, 7));
+
+	        // Bitiş sürelerine göre sıralama
+	        Collections.sort(processes, Comparator.comparingInt(process -> process.deadline));
+
+	        // EDF algoritması uygulama
+	        System.out.println("EDF Schedule:");
+	        for (Process process : processes) {
+	            System.out.println("Running Process " + process.id);
+	            
+	        }
+	    }
+	
+
+
+	}
